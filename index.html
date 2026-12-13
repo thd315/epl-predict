@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EPL 예측게임</title>
+<meta name="theme-color" content="#17122F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EPL 예측">
+<style>
+:root{--bg:#17122F;--card:#211A42;--card2:#2A2253;--line:#3A3370;--text:#EEEDFE;--sub:#AFA9EC;--muted:#7F77DD;--accent:#7F77DD;--accent2:#534AB7;--hitBg:rgba(29,158,117,.20);--ucl:#378ADD;--uel:#2F7D3A;--uecl:#A8DB57;--rel:#E24B4A;--warnBg:#FAEEDA;--warnText:#633806}
+:root[data-theme="light"]{--bg:#ECEBF2;--card:#F7F6FB;--card2:#FFFFFF;--line:#D9D6E6;--text:#26215C;--sub:#5E5A7E;--muted:#8A86A8;--accent:#534AB7;--accent2:#534AB7;--hitBg:rgba(29,158,117,.14)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-family:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:14px;line-height:1.45;padding-top:env(safe-area-inset-top)}
+.wrap{max-width:960px;margin:0 auto;padding:14px 12px 48px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:800}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn.primary{background:#00C26E;border-color:#00C26E;color:#06261A}
+.games{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.games button{flex:1;min-width:max-content;border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.games button.on{background:var(--card2);border-color:var(--accent);color:var(--text)}
+.meta{margin-top:8px;font-size:12px;color:var(--sub)}
+.progtxt{font-size:12px;color:var(--sub);margin:8px 0 4px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar>div{height:100%;background:var(--accent);border-radius:3px}
+.warn{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--warnBg);color:var(--warnText);font-size:12.5px;font-weight:700}
+.install{margin-top:10px;padding:9px 11px;border-radius:10px;border:1px dashed var(--accent);font-size:12.5px;color:var(--text);display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.medals{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12px;color:var(--sub)}
+.medals .m{display:inline-flex;align-items:center;gap:5px;color:var(--text)}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;margin:10px 0;padding:6px 0;background:var(--bg);overflow-x:auto}
+.tabs button{flex:1;min-width:max-content;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.tab{display:none}.tab.on{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.chip.lock{opacity:.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.note{font-size:12px;color:var(--sub);padding:10px 14px;border-bottom:1px solid var(--line)}
+.sec{font-size:15px;margin:18px 4px 8px}
+.loading{text-align:center;color:var(--sub);padding:40px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
+.st{display:grid;grid-template-columns:26px 24px minmax(0,1fr) 34px 28px 28px 28px 40px 40px 92px 96px;align-items:center;gap:4px;padding:8px 12px 8px 9px;border-bottom:1px solid var(--line);border-left:3px solid transparent;font-size:13px}
+.st.hd{font-size:11.5px;color:var(--sub);font-weight:700}
+.st:last-child{border-bottom:none}
+.st.z-ucl{border-left-color:var(--ucl);background:rgba(55,138,221,.09)}
+.st.z-uel{border-left-color:var(--uel);background:rgba(47,125,58,.12)}
+.st.z-uecl{border-left-color:var(--uecl);background:rgba(168,219,87,.09)}
+.st.z-rel{border-left-color:var(--rel);background:rgba(226,75,74,.09)}
+.pos{font-weight:800}
+.c{text-align:center}
+.num{color:var(--sub);text-align:center}
+.pts{font-weight:800;text-align:center}
+.tm{display:flex;align-items:center;gap:7px;min-width:0}
+.tm .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx{font-size:11.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.livetag{color:#E5554D;font-weight:800}
+.crest{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none;color:#fff;font-size:10px;font-weight:800;overflow:hidden}
+.crest img{width:100%;height:100%;object-fit:contain}
+.f5{display:flex;gap:3px;justify-content:center}
+.fd{width:16px;height:16px;border-radius:50%;font-size:9px;font-weight:800;color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.fd.W{background:#2E9E5B}.fd.D{background:#8A8A99}.fd.L{background:#D9473F}
+.up{color:#3DBB6A;font-size:11px;font-weight:800}.dn{color:#E5554D;font-size:11px;font-weight:800}.eq{color:var(--muted);font-size:11px}
+.bds{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end}
+.bd{min-width:20px;height:20px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid;white-space:nowrap}
+.gold{border-color:#EF9F27;background:#FAEEDA;color:#633806}
+.silver{border-color:#B3B3B3;background:#EFEFEF;color:#444444}
+.bronze{border-color:#BA7517;background:#F5C4B3;color:#712B13}
+.plain{border-color:var(--line);background:var(--card2);color:var(--text)}
+.bd.dim{opacity:.35}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:var(--sub);margin:4px 0 8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.lg{display:inline-block;width:9px;height:9px;border-radius:2px;margin-left:8px;margin-right:3px}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+.pd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.pd .rk{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;border:3px solid;flex:none}
+.pd .nm{font-size:16px;font-weight:800}
+.pd .exp{font-size:11.5px;color:var(--sub);margin-top:3px}
+.pd .tot{margin-left:auto;text-align:right}
+.pd .tot b{font-size:26px;color:#3DBB6A;display:block;line-height:1}
+.pd .tot span{font-size:11px;color:var(--sub)}
+.fb{padding:12px 14px;border-bottom:1px solid var(--line)}
+.fb:last-child{border-bottom:none}
+.fbh{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
+.stack span{height:100%}
+.k-rel{background:#E24B4A}.k-eur{background:#378ADD}.k-sc{background:#EF9F27}.k-as{background:#1D9E75}
+.segc{font-size:11.5px;color:var(--sub);margin-top:6px}
+.track{position:relative;height:48px;margin:8px 14px}
+.lane{position:absolute;left:0;right:26px;top:26px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 16px)}
+.finish{position:absolute;right:0;top:14px;font-size:18px}
+.runner{position:absolute;top:0;text-align:center}
+.runner .em{font-size:20px;line-height:1}
+.kr{display:grid;grid-template-columns:52px minmax(0,1fr) 36px 36px 96px;gap:6px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.kr.hd{font-size:11.5px;color:var(--sub);font-weight:700}
+.kr:last-child{border-bottom:none}
+.kr .pn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kr .pt{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--sub);margin-top:2px}
+.pk{display:grid;align-items:start;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:12.5px}
+.pk:last-child{border-bottom:none}
+.pk .lb{font-weight:700;color:var(--sub);font-size:12px;padding-top:3px}
+.pc{display:flex;flex-wrap:wrap;gap:4px}
+.pp{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:12px;white-space:nowrap}
+.pp.hit{background:var(--hitBg);border-color:#1D9E75}
+.pp.miss{opacity:.5}
+.pp.now{border-color:#1D9E75;border-style:dashed}
+.lockmsg{padding:28px 14px;text-align:center;color:var(--sub);font-size:13px}
+.sub-row{padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.sub-row:last-child{border-bottom:none}
+.ok{color:#3DBB6A;font-weight:800}.no{color:var(--muted)}
+.nbadge{margin-left:6px;min-width:18px;height:18px;border-radius:9px;background:#E24B4A;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.nw{display:block;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
+.nw:last-child{border-bottom:none}
+.nw:hover{background:var(--card2)}
+.nw .nt{font-weight:700;font-size:14px;line-height:1.4}
+.nw.big .nt{font-size:15.5px}
+.nw .nm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:var(--sub)}
+.tag{padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;background:var(--card2);border:1px solid var(--line);color:var(--sub)}
+.tag.hot{background:#E24B4A;border-color:#E24B4A;color:#fff}
+#newsToast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-200%);z-index:50;width:min(92vw,460px);background:var(--card2);border:1px solid var(--accent);border-radius:14px;padding:12px 30px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s;cursor:pointer}
+#newsToast.show{transform:translateX(-50%) translateY(0)}
+#newsToast .th{font-size:12px;font-weight:800;color:#E5554D;margin-bottom:4px}
+#newsToast .tt{font-size:13.5px;font-weight:700;color:var(--text)}
+#newsToast .x{position:absolute;top:6px;right:8px;color:var(--sub);font-size:18px;border:none;background:none;cursor:pointer}
+@media (max-width:680px){
+.wrap{padding:10px 8px 40px}
+.st{grid-template-columns:22px 20px minmax(0,1fr) 24px 30px 28px 66px 62px;padding:8px 8px 8px 6px;font-size:12.5px;gap:3px}
+.wdl{display:none}
+.fd{width:11px;height:11px;font-size:0}
+.kr{grid-template-columns:44px minmax(0,1fr) 30px 30px 74px;padding:9px 8px}
+.pk{padding:10px 8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div class="hrow">
+<h1>EPL 예측</h1>
+<div class="hbtns"><a id="formLink" class="btn primary" target="_blank" rel="noopener">예측 하러가기</a><button id="refreshBtn" class="btn">새로고침</button><button id="themeBtn" class="btn">라이트</button></div>
+</div>
+<div class="games" id="games"></div>
+<div class="meta" id="updatedTxt">-</div>
+<div id="progWrap" style="display:none"><div class="progtxt" id="progTxt"></div><div class="bar"><div id="progBar"></div></div></div>
+<div id="deadlineBox" class="warn" style="display:none"></div>
+<div id="installBox" class="install" style="display:none"></div>
+<div id="medalStrip" class="medals"></div>
+</header>
+<nav class="tabs" id="tabs">
+<button data-tab="table" class="on">순위표</button><button data-tab="friends">친구 순위</button><button data-tab="kings">득점·도움</button><button data-tab="picks">전원 응답</button><button data-tab="news">뉴스<span id="newsBadge" class="nbadge" style="display:none"></span></button>
+</nav>
+<div id="loadingMsg" class="loading">데이터를 불러오는 중입니다...</div>
+<main id="content" style="display:none">
+<section id="tab-table" class="tab on">
+<div class="chips" id="segChips"></div>
+<div class="card"><div id="tableHead" class="note"></div><div id="standings"></div></div>
+<div class="legend"><span><i style="background:#378ADD"></i>챔피언스리그 (1~4위)</span><span><i style="background:#2F7D3A"></i>유로파리그 (5~6위)</span><span><i style="background:#A8DB57"></i>컨퍼런스리그 (7위)</span><span><i style="background:#E24B4A"></i>강등권 (18~20위)</span></div>
+<div class="legend"><span>예측 배지: 메달 색 = 친구 실시간 순위 · 진하게 = 지금 맞는 중 · 흐리게 = 지금 틀리는 중</span></div>
+</section>
+<section id="tab-friends" class="tab">
+<div class="podium" id="podium"></div>
+<div class="card" id="friendBars"></div>
+<h3 class="sec">순위 마라톤</h3>
+<div class="card" id="marathonTrack" style="padding:6px 0"></div>
+</section>
+<section id="tab-kings" class="tab">
+<div class="chips" id="kingChips"></div>
+<div class="card"><div id="kingNote" class="note"></div><div id="kingList"></div></div>
+</section>
+<section id="tab-picks" class="tab">
+<div class="chips" id="pickChips"></div>
+<div class="card" id="pickTable"></div>
+<h3 class="sec">제출 현황</h3>
+<div class="card" id="submitBox"></div>
+</section>
+<section id="tab-news" class="tab">
+<div class="card"><div id="newsNote" class="note"></div><div id="newsTop"></div></div>
+<h3 class="sec">최근 기사</h3>
+<div class="card" id="newsList"></div>
+<div class="legend"><span>중요 = 부상·경질·이적 같은 소식이거나 친구가 예측한 선수 기사 · 메달 = 그 친구의 예측과 관련된 기사</span></div>
+</section>
+</main>
+<footer id="footer">EPL 친구 3인 예측 게임 · 채점 기준 (강등권 3점 + 유럽대항전 7점 + 득점순위 6점 + 도움순위 6점) × 3구간</footer>
+</div>
+<div id="newsToast"></div>
+<script src="app.js"></script>
+</body>
+</html>
